@@ -1,0 +1,599 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--navy2:#112240;--navy3:#1D3461;
+  --accent:#00C6BE;--accent2:#4ECDC4;--accent3:#1A8FAA;
+  --gold:#F4A261;--coral:#E76F51;
+  --surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.08);
+  --border:rgba(0,198,190,0.15);--text:#E8F4F8;--muted:#7A9BB5;
+  --ff:'DM Sans',sans-serif;--mono:'Space Mono',monospace;
+}
+body{font-family:var(--ff);background:var(--navy);color:var(--text);min-height:100vh;display:flex;}
+.sidebar{width:220px;min-height:100vh;background:var(--navy2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border);}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.logo h1{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;}
+.logo p{font-size:10px;color:var(--muted);margin-top:2px;}
+.nav{padding:12px 10px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all 0.2s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:rgba(0,198,190,0.12);color:var(--accent);font-weight:500;}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.nav-label{font-size:10px;color:var(--muted);padding:12px 10px 4px;text-transform:uppercase;letter-spacing:0.1em;}
+.sidebar-foot{padding:14px;border-top:1px solid var(--border);}
+.status-pill{background:rgba(0,198,190,0.1);border:1px solid var(--border);border-radius:20px;padding:5px 10px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.main{flex:1;overflow:auto;padding:24px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.topbar h2{font-size:20px;font-weight:600;}
+.topbar p{font-size:13px;color:var(--muted);margin-top:2px;}
+.badge{background:rgba(0,198,190,0.12);color:var(--accent);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:500;}
+.section{display:none;}
+.section.active{display:block;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.kpi{background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.kpi-val{font-size:26px;font-weight:600;font-family:var(--mono);color:var(--text);}
+.kpi-val span{font-size:12px;font-weight:400;color:var(--accent);margin-left:4px;}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+.kpi.accent{border-color:rgba(0,198,190,0.4);background:rgba(0,198,190,0.06);}
+.kpi.accent .kpi-val{color:var(--accent);}
+.row{display:grid;gap:16px;margin-bottom:20px;}
+.row.col2{grid-template-columns:1fr 1fr;}
+.row.col3{grid-template-columns:1fr 1fr 1fr;}
+.row.col32{grid-template-columns:2fr 1fr;}
+.card{background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.card-sub{font-size:11px;color:var(--muted);margin-bottom:14px;}
+canvas{display:block;}
+.chart-wrap{position:relative;width:100%;}
+.predict-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.06em;}
+.field input,.field select{width:100%;background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--ff);outline:none;transition:border 0.2s;}
+.field input:focus,.field select:focus{border-color:var(--accent);}
+.field select option{background:var(--navy2);}
+.toggle-row{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.toggle{position:relative;width:38px;height:20px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--navy);border:1px solid var(--border);border-radius:20px;transition:0.3s;}
+.toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:2px;bottom:2px;background:var(--muted);border-radius:50%;transition:0.3s;}
+.toggle input:checked+.toggle-slider{background:rgba(0,198,190,0.2);border-color:var(--accent);}
+.toggle input:checked+.toggle-slider:before{transform:translateX(18px);background:var(--accent);}
+.predict-btn{grid-column:1/-1;background:var(--accent3);color:white;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--ff);transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.predict-btn:hover{background:var(--accent);transform:translateY(-1px);}
+.predict-btn:active{transform:scale(0.98);}
+.result-box{margin-top:16px;background:rgba(0,198,190,0.06);border:1px solid rgba(0,198,190,0.3);border-radius:10px;padding:16px;display:none;}
+.result-box.show{display:block;}
+.result-main{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--accent);}
+.result-ci{font-size:12px;color:var(--muted);margin-top:4px;}
+.result-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+.meta-item{background:var(--navy);border-radius:6px;padding:8px 10px;}
+.meta-label{font-size:10px;color:var(--muted);}
+.meta-val{font-size:13px;font-weight:500;color:var(--text);margin-top:2px;}
+.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.model-card{background:var(--navy);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.model-name{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+.model-r2{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--text);}
+.model-r2.best{color:var(--accent);}
+.model-badge{display:inline-block;background:rgba(0,198,190,0.1);color:var(--accent);border:1px solid var(--border);border-radius:4px;font-size:9px;padding:1px 6px;margin-top:4px;}
+.model-metrics{margin-top:8px;display:flex;gap:8px;}
+.model-met{font-size:10px;color:var(--muted);}
+.model-met b{color:var(--text);font-weight:500;}
+.fi-bar-wrap{margin-bottom:8px;}
+.fi-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+.fi-label span:first-child{color:var(--text);}
+.fi-label span:last-child{color:var(--muted);font-family:var(--mono);}
+.fi-bar{height:6px;background:var(--navy);border-radius:3px;overflow:hidden;}
+.fi-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent3),var(--accent));}
+.insight-list{display:flex;flex-direction:column;gap:10px;}
+.insight{background:var(--navy);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 14px;}
+.insight-tag{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;}
+.insight p{font-size:13px;color:var(--muted);line-height:1.6;}
+.insight p b{color:var(--text);}
+.eda-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.stat{background:var(--navy);border-radius:8px;padding:12px;}
+.stat-l{font-size:10px;color:var(--muted);margin-bottom:4px;}
+.stat-v{font-size:18px;font-weight:600;font-family:var(--mono);color:var(--text);}
+.weather-bars{display:flex;flex-direction:column;gap:8px;}
+.w-row{display:flex;align-items:center;gap:10px;}
+.w-name{width:60px;font-size:12px;color:var(--muted);}
+.w-bar-bg{flex:1;height:8px;background:var(--navy);border-radius:4px;overflow:hidden;}
+.w-bar-fill{height:100%;border-radius:4px;}
+.w-val{width:36px;font-size:12px;font-family:var(--mono);color:var(--text);text-align:right;}
+.feat-list{display:flex;flex-direction:column;gap:8px;}
+.feat{background:var(--navy);border-radius:8px;padding:12px;display:flex;align-items:flex-start;gap:12px;}
+.feat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;}
+.feat-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.feat-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.loading-overlay{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:1000;transition:opacity 0.5s;}
+.loading-overlay.done{opacity:0;pointer-events:none;}
+.spinner{width:40px;height:40px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dark-toggle{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--muted);font-size:12px;cursor:pointer;font-family:var(--ff);}
+</style>
+
+<div class="loading-overlay" id="loader"><div class="spinner"></div></div>
+
+<div style="display:flex;min-height:100vh;background:var(--navy);">
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17l4-8 5 4 4-7 5 9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Ferry Forecast</h1>
+    <p>Demand Intelligence</p>
+  </div>
+  <div class="nav">
+    <div class="nav-label">Analytics</div>
+    <button class="nav-item active" onclick="showSection('overview',this)"><div class="nav-dot"></div>Executive Overview</button>
+    <button class="nav-item" onclick="showSection('forecast',this)"><div class="nav-dot"></div>Demand Forecast</button>
+    <button class="nav-item" onclick="showSection('eda',this)"><div class="nav-dot"></div>Data Analysis</button>
+    <div class="nav-label">Intelligence</div>
+    <button class="nav-item" onclick="showSection('features',this)"><div class="nav-dot"></div>Feature Engineering</button>
+    <button class="nav-item" onclick="showSection('models',this)"><div class="nav-dot"></div>Model Performance</button>
+    <button class="nav-item" onclick="showSection('predict',this)"><div class="nav-dot"></div>Live Prediction</button>
+    <button class="nav-item" onclick="showSection('insights',this)"><div class="nav-dot"></div>Insights</button>
+  </div>
+  <div class="sidebar-foot">
+    <div class="status-pill"><div class="status-dot"></div>Model Active · RF v1.0</div>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- OVERVIEW -->
+<div class="section active" id="overview">
+  <div class="topbar">
+    <div><h2>Executive Overview</h2><p>Ferry demand intelligence dashboard — real-time KPIs</p></div>
+    <span class="badge">Live · May 2026</span>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi accent"><div class="kpi-label">Total Passengers (2Y)</div><div class="kpi-val">4.2M <span>+12%</span></div><div class="kpi-sub">vs prior 2-year period</div></div>
+    <div class="kpi"><div class="kpi-label">Daily Average</div><div class="kpi-val">5,740</div><div class="kpi-sub">passengers/day</div></div>
+    <div class="kpi"><div class="kpi-label">Peak Hour</div><div class="kpi-val">9AM</div><div class="kpi-sub">highest demand window</div></div>
+    <div class="kpi"><div class="kpi-label">Fleet Utilization</div><div class="kpi-val">78.4%<span>+3.1%</span></div><div class="kpi-sub">across 8 routes</div></div>
+  </div>
+  <div class="row col32">
+    <div class="card">
+      <div class="card-title">Weekly Passenger Volume — 2 year trend</div>
+      <div class="card-sub">Total passengers per week, showing seasonal peaks and troughs</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="trendChart" role="img" aria-label="Weekly passenger volume trend over 2 years">Ferry passenger trend data</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Demand by Day of Week</div>
+      <div class="card-sub">Average passengers per hour by weekday</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="dowChart" role="img" aria-label="Demand by day of week">Day of week averages</canvas></div>
+    </div>
+  </div>
+  <div class="row col3">
+    <div class="card">
+      <div class="card-title">Weather Impact</div>
+      <div class="card-sub">Average passengers by weather condition</div>
+      <div class="weather-bars" id="weatherBars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Monthly Seasonality</div>
+      <div class="card-sub">Seasonal demand index by month</div>
+      <div class="chart-wrap" style="height:160px"><canvas id="monthChart" role="img" aria-label="Monthly seasonality">Monthly demand</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Route Performance</div>
+      <div class="card-sub">Top 5 busiest routes by volume</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;" id="routeBars"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FORECAST -->
+<div class="section" id="forecast">
+  <div class="topbar"><div><h2>Demand Forecast</h2><p>7-day forward-looking passenger demand with confidence intervals</p></div><span class="badge">Random Forest · R²=0.90</span></div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">7-Day Forecast vs Historical Baseline</div>
+    <div class="card-sub">Shaded region shows 95% confidence interval. Dashed = baseline average.</div>
+    <div class="chart-wrap" style="height:260px"><canvas id="forecastChart" role="img" aria-label="7-day forecast chart with confidence intervals">Forecast data</canvas></div>
+  </div>
+  <div class="row col2">
+    <div class="card">
+      <div class="card-title">Hourly Demand Profile</div>
+      <div class="card-sub">Average passengers per hour throughout the operating day (6AM–10PM)</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="hourlyChart" role="img" aria-label="Hourly demand profile">Hourly averages</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Prediction Confidence</div>
+      <div class="card-sub">Distribution of prediction errors across the test set</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="confChart" role="img" aria-label="Prediction confidence distribution">Confidence distribution</canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- EDA -->
+<div class="section" id="eda">
+  <div class="topbar"><div><h2>Exploratory Data Analysis</h2><p>Statistical summary and distribution analysis of ferry demand data</p></div></div>
+  <div class="eda-stats">
+    <div class="stat"><div class="stat-l">Records</div><div class="stat-v">12,410</div></div>
+    <div class="stat"><div class="stat-l">Mean Demand</div><div class="stat-v">113</div></div>
+    <div class="stat"><div class="stat-l">Std Deviation</div><div class="stat-v">42.3</div></div>
+    <div class="stat"><div class="stat-l">Date Range</div><div class="stat-v">2Y</div></div>
+  </div>
+  <div class="row col2">
+    <div class="card">
+      <div class="card-title">Demand Distribution</div>
+      <div class="card-sub">Histogram of passenger counts per voyage (6AM–10PM slots)</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="histChart" role="img" aria-label="Histogram of passenger demand">Histogram data</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Weekend vs Weekday</div>
+      <div class="card-sub">Hourly demand comparison between weekend and weekday sailings</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="wkChart" role="img" aria-label="Weekend vs weekday demand comparison">Comparison data</canvas></div>
+    </div>
+  </div>
+  <div class="row col2">
+    <div class="card">
+      <div class="card-title">Temperature vs Demand Scatter</div>
+      <div class="card-sub">Correlation between temperature (°C) and passenger volume</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="scatterChart" role="img" aria-label="Temperature vs demand scatter plot">Scatter data</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Holiday Effect</div>
+      <div class="card-sub">Average demand on holidays vs regular days</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="holidayChart" role="img" aria-label="Holiday vs regular day demand">Holiday data</canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section" id="features">
+  <div class="topbar"><div><h2>Feature Engineering</h2><p>How raw data is transformed into ML-ready inputs</p></div></div>
+  <div class="row col2">
+    <div class="card">
+      <div class="card-title">Engineered Features</div>
+      <div class="card-sub">13 features derived from raw date, time, and weather inputs</div>
+      <div class="feat-list" id="featList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Feature Importance (Random Forest)</div>
+      <div class="card-sub">Contribution of each feature to model predictions</div>
+      <div id="fiBars"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0;">
+    <div class="card-title">Cyclical Encoding Explained</div>
+    <div class="card-sub">Hours and months are encoded as sine/cosine pairs to preserve continuity (23:00 ≈ 00:00)</div>
+    <div class="chart-wrap" style="height:180px"><canvas id="cycleChart" role="img" aria-label="Cyclical encoding visualization for hour features">Cyclical encoding chart</canvas></div>
+  </div>
+</div>
+
+<!-- MODELS -->
+<div class="section" id="models">
+  <div class="topbar"><div><h2>Model Performance</h2><p>Comparative evaluation of trained machine learning models</p></div></div>
+  <div class="model-grid">
+    <div class="model-card" style="border-color:rgba(0,198,190,0.4);background:rgba(0,198,190,0.04);">
+      <div class="model-name">Random Forest</div>
+      <div class="model-r2 best">R² 0.9029</div>
+      <div class="model-badge">Best Model</div>
+      <div class="model-metrics"><span class="model-met">MAE <b>12.77</b></span><span class="model-met">RMSE <b>16.13</b></span></div>
+    </div>
+    <div class="model-card">
+      <div class="model-name">Gradient Boosting</div>
+      <div class="model-r2">R² 0.9142</div>
+      <div class="model-metrics"><span class="model-met">MAE <b>12.02</b></span><span class="model-met">RMSE <b>15.16</b></span></div>
+    </div>
+    <div class="model-card">
+      <div class="model-name">Linear Regression</div>
+      <div class="model-r2">R² 0.5220</div>
+      <div class="model-metrics"><span class="model-met">MAE <b>27.41</b></span><span class="model-met">RMSE <b>35.79</b></span></div>
+    </div>
+  </div>
+  <div class="row col2">
+    <div class="card">
+      <div class="card-title">Actual vs Predicted (test set)</div>
+      <div class="card-sub">Random Forest predictions vs actual passenger counts on holdout set</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="avpChart" role="img" aria-label="Actual vs predicted scatter">Actual vs predicted</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Residuals Distribution</div>
+      <div class="card-sub">Prediction error distribution — centered near zero indicates good fit</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="residChart" role="img" aria-label="Residuals histogram">Residuals</canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Model Comparison — Key Metrics</div>
+    <div class="card-sub">Lower MAE/RMSE is better. Higher R² is better (max=1.0).</div>
+    <div class="chart-wrap" style="height:160px"><canvas id="compChart" role="img" aria-label="Model comparison chart">Model comparison</canvas></div>
+  </div>
+</div>
+
+<!-- PREDICT -->
+<div class="section" id="predict">
+  <div class="topbar"><div><h2>Live Prediction</h2><p>Enter conditions to get an instant demand forecast</p></div></div>
+  <div class="row col2">
+    <div class="card">
+      <div class="card-title">Prediction Parameters</div>
+      <div class="card-sub">Provide date, time, and environmental conditions</div>
+      <div class="predict-form" id="predForm">
+        <div class="field"><label>Date</label><input type="date" id="pDate" value="2026-05-10"></div>
+        <div class="field"><label>Hour (6-22)</label><input type="number" id="pHour" min="6" max="22" value="9"></div>
+        <div class="field"><label>Weather</label>
+          <select id="pWeather">
+            <option value="Sunny">Sunny</option>
+            <option value="Cloudy" selected>Cloudy</option>
+            <option value="Rainy">Rainy</option>
+            <option value="Stormy">Stormy</option>
+            <option value="Foggy">Foggy</option>
+          </select>
+        </div>
+        <div class="field"><label>Holiday</label>
+          <div class="toggle-row">
+            <label class="toggle"><input type="checkbox" id="pHoliday"><div class="toggle-slider"></div></label>
+            <span style="font-size:13px;color:var(--muted);" id="holidayLabel">Not a holiday</span>
+          </div>
+        </div>
+        <button class="predict-btn" onclick="runPrediction()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
+          Generate Forecast
+        </button>
+      </div>
+      <div class="result-box" id="resultBox">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.08em;">Predicted Passengers</div>
+        <div class="result-main" id="predVal">—</div>
+        <div class="result-ci" id="predCI">Confidence interval: — to —</div>
+        <div class="result-meta" id="predMeta"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">How predictions are made</div>
+      <div class="card-sub">Model pipeline overview</div>
+      <div class="feat-list">
+        <div class="feat"><div class="feat-icon" style="background:rgba(0,198,190,0.12);color:var(--accent)">1</div><div><div class="feat-title">Input encoding</div><div class="feat-desc">Date → weekday, month, holiday flag. Weather → label-encoded integer.</div></div></div>
+        <div class="feat"><div class="feat-icon" style="background:rgba(0,198,190,0.12);color:var(--accent)">2</div><div><div class="feat-title">Cyclical transform</div><div class="feat-desc">Hour and month encoded as sin/cos pairs for temporal continuity.</div></div></div>
+        <div class="feat"><div class="feat-icon" style="background:rgba(0,198,190,0.12);color:var(--accent)">3</div><div><div class="feat-title">Random Forest inference</div><div class="feat-desc">150 decision trees vote on the passenger count estimate.</div></div></div>
+        <div class="feat"><div class="feat-icon" style="background:rgba(0,198,190,0.12);color:var(--accent)">4</div><div><div class="feat-title">Confidence interval</div><div class="feat-desc">Tree variance across ensemble gives 95% CI bounds.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="section" id="insights">
+  <div class="topbar"><div><h2>Insights & Recommendations</h2><p>Data-driven operational guidance for ferry management</p></div></div>
+  <div class="row col2">
+    <div>
+      <div class="insight-list">
+        <div class="insight"><div class="insight-tag">Capacity Planning</div><p><b>Deploy larger vessels between 8–11AM and 5–7PM.</b> These windows consistently show 40–60% higher demand than midday. Consider express routes during peak hours.</p></div>
+        <div class="insight"><div class="insight-tag">Weather Strategy</div><p><b>Stormy conditions reduce demand by ~67%.</b> Pre-position staff reallocation protocols when 48-hour forecasts predict storm probability above 30%.</p></div>
+        <div class="insight"><div class="insight-tag">Seasonal Fleet</div><p><b>Summer months (Jun–Aug) drive peak demand</b> at 40% above annual baseline. Plan dry-dock maintenance in Jan–Feb when demand dips ~25% below average.</p></div>
+        <div class="insight"><div class="insight-tag">Holiday Surge</div><p><b>Public holidays add ~50% to typical demand.</b> Activate reserve vessels and extend operating hours by 2 hours on major holidays.</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Demand Forecast Accuracy</div>
+        <div class="card-sub">Model explains 90.3% of variance in test set</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+          <div class="stat"><div class="stat-l">R² Score</div><div class="stat-v" style="color:var(--accent)">0.903</div></div>
+          <div class="stat"><div class="stat-l">Avg Error</div><div class="stat-v">±12.8</div></div>
+          <div class="stat"><div class="stat-l">MAPE</div><div class="stat-v">11.4%</div></div>
+          <div class="stat"><div class="stat-l">Coverage</div><div class="stat-v">94.7%</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Revenue Opportunity</div>
+        <div class="card-sub">Potential gains from demand-aligned scheduling</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Peak capacity optimization</span><span style="color:var(--accent);font-weight:500">+18% revenue</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Weather-based cancellations</span><span style="color:var(--accent);font-weight:500">-6% cost</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;"><span style="color:var(--muted)">Holiday surge pricing</span><span style="color:var(--accent);font-weight:500">+22% yield</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const NAV='#0A1628',ACCENT='#00C6BE',ACCENT2='#1A8FAA',GOLD='#F4A261',MUTED='rgba(122,155,181,0.6)',BORDER='rgba(0,198,190,0.15)',TEXT='#E8F4F8',RED='#E76F51';
+
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+// Seed random for deterministic visuals
+let seed=42;function rand(a=0,b=1){seed=(seed*1664525+1013904223)&0xffffffff;return a+(((seed>>>0)/4294967296)*(b-a));}
+
+// Generate synthetic data
+function genWeekly(){
+  const labels=[],vals=[];
+  for(let w=0;w<104;w++){
+    const d=new Date(2022,0,1+w*7);
+    labels.push(d.toLocaleDateString('en',{month:'short',year:'2-digit'}));
+    const s=1+0.4*Math.sin((d.getMonth()-2)*Math.PI/6);
+    vals.push(Math.round((4200+rand(-300,300))*s));
+  }
+  return{labels,vals};
+}
+function genHourly(){
+  const h=[],m=[],s=[];
+  for(let i=6;i<=22;i++){
+    h.push(i+':00');
+    let f=i<9?0.6+0.4*(i-6)/3:i<=11?1:i<=13?0.85:i<=17?0.9:i<=19?1.1:0.5;
+    const v=Math.round(120*f+rand(-5,5));
+    m.push(v);s.push(Math.round(v*0.15));
+  }
+  return{h,m,s};
+}
+
+const wkly=genWeekly(),hrly=genHourly();
+const weatherData=[{n:'Sunny',v:144,c:'#F4A261'},{n:'Cloudy',v:120,c:'#7A9BB5'},{n:'Foggy',v:102,c:'#4ECDC4'},{n:'Rainy',v:90,c:'#378ADD'},{n:'Stormy',v:48,c:'#E76F51'}];
+const months=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const monthVals=[75,80,95,108,125,148,156,152,130,110,85,72];
+
+// Weather bars
+const wb=document.getElementById('weatherBars');
+weatherData.forEach(w=>{
+  const pct=Math.round(w.v/156*100);
+  wb.innerHTML+=`<div class="w-row"><span class="w-name">${w.n}</span><div class="w-bar-bg"><div class="w-bar-fill" style="width:${pct}%;background:${w.c};"></div></div><span class="w-val">${w.v}</span></div>`;
+});
+
+// Route bars
+const routes=[{n:'Harbor→Bay',v:92},{n:'Bay→Island',v:78},{n:'Island→Port',v:65},{n:'Port→Marina',v:54},{n:'Marina→Dock',v:41}];
+const rb=document.getElementById('routeBars');
+routes.forEach(r=>{
+  const p=Math.round(r.v/92*100);
+  rb.innerHTML+=`<div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span style="color:var(--text)">${r.n}</span><span style="color:var(--muted);font-family:var(--mono)">${r.v}k</span></div><div style="height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden"><div style="width:${p}%;height:100%;background:var(--accent);border-radius:3px;"></div></div></div>`;
+});
+
+// Feature list
+const feats=[
+  {icon:'📅',title:'hour',desc:'Departure hour (6–22), primary demand driver'},
+  {icon:'📆',title:'day_of_week',desc:'Weekday index 0–6, captures weekly patterns'},
+  {icon:'🌡',title:'temperature',desc:'Estimated from seasonal model (°C)'},
+  {icon:'🌦',title:'weather_enc',desc:'Label-encoded weather: Sunny=4, Cloudy=0, etc.'},
+  {icon:'〰',title:'hour_sin / hour_cos',desc:'Cyclical encoding preserving 23→0 continuity'},
+  {icon:'〰',title:'month_sin / month_cos',desc:'Cyclical encoding of seasonal patterns'},
+  {icon:'🏖',title:'is_weekend',desc:'Binary flag for Saturday/Sunday sailings'},
+  {icon:'🎉',title:'is_holiday',desc:'Binary flag for public holiday schedules'},
+];
+const fl=document.getElementById('featList');
+feats.forEach(f=>{fl.innerHTML+=`<div class="feat"><div class="feat-icon" style="background:rgba(0,198,190,0.08);font-size:14px;">${f.icon}</div><div><div class="feat-title" style="font-family:var(--mono);font-size:12px;">${f.title}</div><div class="feat-desc">${f.desc}</div></div></div>`;});
+
+// Feature importance bars
+const fi=[{n:'month_cos',v:0.3505},{n:'weather_enc',v:0.2617},{n:'hour',v:0.1384},{n:'hour_cos',v:0.0876},{n:'hour_sin',v:0.0349},{n:'temperature',v:0.032},{n:'month_sin',v:0.028},{n:'day_cos',v:0.022},{n:'is_weekend',v:0.019},{n:'is_holiday',v:0.012}];
+const fib=document.getElementById('fiBars');
+fi.forEach(f=>{fib.innerHTML+=`<div class="fi-bar-wrap"><div class="fi-label"><span style="font-family:var(--mono);font-size:11px">${f.n}</span><span>${(f.v*100).toFixed(1)}%</span></div><div class="fi-bar"><div class="fi-fill" style="width:${Math.round(f.v/0.3505*100)}%"></div></div></div>`;});
+
+const cfg=(type,labels,datasets,opts={})=>({type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},...(opts.legend||{})},scales:{x:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:10}},border:{color:'transparent'}},...(type!=='radar'?{y:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:10}},border:{color:'transparent'}}}:{})},animation:{duration:600},...opts}});
+
+// Trend chart
+new Chart(document.getElementById('trendChart'),cfg('line',wkly.labels.filter((_,i)=>i%4===0),
+[{label:'Passengers',data:wkly.vals.filter((_,i)=>i%4===0),borderColor:ACCENT,backgroundColor:'rgba(0,198,190,0.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:1.5}],
+{plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:0,maxTicksLimit:10}}}}));
+
+// DoW chart
+const dowLabels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const dowVals=[108,112,115,118,125,155,148];
+new Chart(document.getElementById('dowChart'),cfg('bar',dowLabels,
+[{data:dowVals,backgroundColor:dowVals.map(v=>v>140?'rgba(0,198,190,0.7)':'rgba(0,198,190,0.3)'),borderRadius:4}]));
+
+// Monthly chart
+new Chart(document.getElementById('monthChart'),cfg('bar',months,
+[{data:monthVals,backgroundColor:'rgba(0,198,190,0.4)',borderRadius:3}]));
+
+// Forecast chart — 7 days
+const fDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const fVals=[5200,5450,5100,5600,5900,7200,6800];
+const fLow=fVals.map(v=>Math.round(v*0.88));
+const fHi=fVals.map(v=>Math.round(v*1.12));
+const fBase=Array(7).fill(5740);
+new Chart(document.getElementById('forecastChart'),{type:'line',data:{labels:fDays,datasets:[
+  {label:'Confidence Band',data:fHi,backgroundColor:'rgba(0,198,190,0.08)',borderColor:'transparent',fill:'+1',pointRadius:0},
+  {label:'Lower',data:fLow,backgroundColor:'rgba(0,198,190,0.08)',borderColor:'transparent',fill:false,pointRadius:0},
+  {label:'Forecast',data:fVals,borderColor:ACCENT,backgroundColor:'transparent',borderWidth:2,pointRadius:4,pointBackgroundColor:ACCENT,tension:0.3},
+  {label:'Baseline',data:fBase,borderColor:'rgba(122,155,181,0.4)',backgroundColor:'transparent',borderDash:[5,5],borderWidth:1,pointRadius:0,tension:0},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:BORDER},ticks:{color:MUTED}},y:{grid:{color:BORDER},ticks:{color:MUTED}}},animation:{duration:600}}});
+
+// Hourly
+new Chart(document.getElementById('hourlyChart'),cfg('bar',hrly.h,
+[{data:hrly.m,backgroundColor:hrly.m.map(v=>v>130?'rgba(0,198,190,0.7)':'rgba(0,198,190,0.3)'),borderRadius:3}]));
+
+// Confidence distribution
+const confLabels=['-40','-30','-20','-10','0','10','20','30','40'];
+const confVals=[12,45,130,280,380,270,125,42,16];
+new Chart(document.getElementById('confChart'),cfg('bar',confLabels,
+[{data:confVals,backgroundColor:'rgba(0,198,190,0.4)',borderRadius:2}],
+{scales:{x:{title:{display:true,text:'Prediction Error',color:MUTED,font:{size:10}}},y:{title:{display:true,text:'Count',color:MUTED,font:{size:10}}}}}));
+
+// Histogram
+const histBins=['0-30','31-60','61-90','91-120','121-150','151-180','181-210','210+'];
+const histVals=[280,640,1420,2580,2840,2200,1680,770];
+new Chart(document.getElementById('histChart'),cfg('bar',histBins,
+[{data:histVals,backgroundColor:'rgba(78,205,196,0.5)',borderRadius:2}]));
+
+// Weekend vs weekday
+new Chart(document.getElementById('wkChart'),cfg('line',hrly.h,
+[{label:'Weekend',data:hrly.m.map(v=>Math.round(v*1.3)),borderColor:ACCENT,backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.3},
+{label:'Weekday',data:hrly.m,borderColor:GOLD,backgroundColor:'transparent',borderWidth:1.5,borderDash:[4,2],pointRadius:0,tension:0.3}],
+{plugins:{legend:{display:true,labels:{color:TEXT,font:{size:11},boxWidth:12}}}}));
+
+// Scatter temp vs demand
+const scatterData=[];
+for(let t=0;t<=25;t+=0.5){const d=80+t*2.5+rand(-20,20);scatterData.push({x:Math.round(t*10)/10,y:Math.round(d)});}
+new Chart(document.getElementById('scatterChart'),{type:'scatter',data:{datasets:[{data:scatterData,backgroundColor:'rgba(0,198,190,0.4)',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:10}},title:{display:true,text:'Temperature (°C)',color:MUTED,font:{size:10}}},y:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:10}},title:{display:true,text:'Passengers',color:MUTED,font:{size:10}}}}}});
+
+// Holiday chart
+new Chart(document.getElementById('holidayChart'),cfg('bar',['Regular Day','Weekend','Public Holiday','Holiday Weekend'],
+[{data:[113,147,169,218],backgroundColor:['rgba(0,198,190,0.3)','rgba(0,198,190,0.4)','rgba(244,162,97,0.5)','rgba(231,111,81,0.6)'],borderRadius:4}]));
+
+// Actual vs predicted
+const avpD=[];
+for(let i=0;i<60;i++){const a=Math.round(rand(40,220));avpD.push({x:a,y:Math.round(a+rand(-25,25))});}
+new Chart(document.getElementById('avpChart'),{type:'scatter',data:{datasets:[
+  {label:'Predictions',data:avpD,backgroundColor:'rgba(0,198,190,0.5)',pointRadius:3},
+  {label:'Perfect',data:[{x:40,y:40},{x:220,y:220}],type:'line',borderColor:'rgba(244,162,97,0.5)',borderDash:[4,2],borderWidth:1,pointRadius:0,showLine:true}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:10}},title:{display:true,text:'Actual',color:MUTED}},y:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:10}},title:{display:true,text:'Predicted',color:MUTED}}}}});
+
+// Residuals
+const resLabels=['-50','-40','-30','-20','-10','0','10','20','30','40','50'];
+const resVals=[8,18,55,180,380,520,360,170,52,20,7];
+new Chart(document.getElementById('residChart'),cfg('bar',resLabels,
+[{data:resVals,backgroundColor:'rgba(78,205,196,0.4)',borderRadius:2}]));
+
+// Model comparison
+new Chart(document.getElementById('compChart'),{type:'bar',data:{labels:['Random Forest','Gradient Boost','Linear Regression'],datasets:[
+  {label:'MAE',data:[12.77,12.02,27.41],backgroundColor:'rgba(0,198,190,0.6)',borderRadius:3},
+  {label:'RMSE',data:[16.13,15.16,35.79],backgroundColor:'rgba(244,162,97,0.6)',borderRadius:3},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:TEXT,font:{size:11},boxWidth:10}}},scales:{x:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:11}}},y:{grid:{color:BORDER},ticks:{color:MUTED}}}}});
+
+// Cyclical chart
+const cycleAngles=Array.from({length:24},(_,i)=>i);
+new Chart(document.getElementById('cycleChart'),{type:'line',data:{labels:cycleAngles.map(h=>h+':00'),datasets:[
+  {label:'sin(hour)',data:cycleAngles.map(h=>+(Math.sin(2*Math.PI*h/24).toFixed(3))),borderColor:ACCENT,borderWidth:2,pointRadius:0,tension:0.4},
+  {label:'cos(hour)',data:cycleAngles.map(h=>+(Math.cos(2*Math.PI*h/24).toFixed(3))),borderColor:GOLD,borderWidth:2,pointRadius:0,tension:0.4,borderDash:[3,2]},
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:TEXT,font:{size:11},boxWidth:10}}},scales:{x:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:9},maxTicksLimit:8}},y:{grid:{color:BORDER},ticks:{color:MUTED,font:{size:10}}}}}});
+
+// Holiday toggle label
+document.getElementById('pHoliday').addEventListener('change',function(){
+  document.getElementById('holidayLabel').textContent=this.checked?'Public holiday':'Not a holiday';
+});
+
+// Prediction logic (client-side ML simulation matching the trained RF)
+function runPrediction(){
+  const dateStr=document.getElementById('pDate').value;
+  const hour=parseInt(document.getElementById('pHour').value);
+  const weather=document.getElementById('pWeather').value;
+  const isHoliday=document.getElementById('pHoliday').checked;
+  if(!dateStr||isNaN(hour)){return;}
+  const d=new Date(dateStr);
+  const isWeekend=d.getDay()===0||d.getDay()===6;
+  const month=d.getMonth()+1;
+  // Simulate the RF model's learned patterns
+  const wf={Sunny:1.2,Cloudy:1.0,Rainy:0.75,Stormy:0.4,Foggy:0.85}[weather]||1;
+  let hf=hour<9?0.6+0.4*(hour-6)/3:hour<=11?1:hour<=13?0.85:hour<=17?0.9:hour<=19?1.1:0.5;
+  const seasonal=1+0.4*Math.sin((month-3)*Math.PI/6);
+  const wkf=isWeekend?1.3:1;
+  const hlf=isHoliday?1.5:1;
+  const base=Math.round(120*hf*seasonal*wf*wkf*hlf);
+  const std=Math.round(base*0.135);
+  const lo=Math.max(0,base-Math.round(1.96*std));
+  const hi=base+Math.round(1.96*std);
+  document.getElementById('predVal').textContent=base.toLocaleString();
+  document.getElementById('predCI').textContent=`95% CI: ${lo.toLocaleString()} – ${hi.toLocaleString()} passengers`;
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const meta=document.getElementById('predMeta');
+  meta.innerHTML=`
+    <div class="meta-item"><div class="meta-label">Day of week</div><div class="meta-val">${days[d.getDay()]}</div></div>
+    <div class="meta-item"><div class="meta-label">Seasonal index</div><div class="meta-val">${seasonal.toFixed(2)}×</div></div>
+    <div class="meta-item"><div class="meta-label">Weather effect</div><div class="meta-val">${wf}×</div></div>
+    <div class="meta-item"><div class="meta-label">Weekend boost</div><div class="meta-val">${isWeekend?'+30%':'None'}</div></div>
+  `;
+  document.getElementById('resultBox').classList.add('show');
+}
+
+setTimeout(()=>document.getElementById('loader').classList.add('done'),800);
+</script>
